@@ -210,15 +210,17 @@
       quizTitle: "给词汇标注汉越音",
       quizIntro: "看汉字词，自己输入每个字的汉越音，字与字之间用空格隔开。",
       quizModeHv2Word: "标汉越音",
-      quizModeWord2On: "看汉字 → 选读音",
+      quizModeWord2On: "填日语读音",
       quizTitleHv2Word: "给词汇标注汉越音",
-      quizTitleWord2On: "看汉字词，选日语读音",
+      quizTitleWord2On: "给词汇标注日语读音",
       quizIntroHv2Word: "看汉字词，自己输入每个字的汉越音，字与字之间用空格隔开。例：愛情 → ái tình",
-      quizIntroWord2On: "看题目中的两字词，在四个日语读音里点选正确的一项。",
+      quizIntroWord2On: "看汉字词，自己输入日语读音（假名）。例：愛情 → あいじょう",
       btnQuizNext: "下一题",
       btnQuizCheck: "检查",
       labQuizHvInput: "汉越音（空格分隔）",
+      labQuizOnInput: "日语读音",
       quizHvInputPh: "例：ái tình",
+      quizOnInputPh: "例：あいじょう",
       quizCorrect: "正确。",
       quizWrong: "答错了，这道题稍后会再次出现。",
       quizWrongReveal: "答错了。正确答案：{answer}",
@@ -291,15 +293,17 @@
       quizTitle: "ハンベトを自分で記入",
       quizIntro: "漢字語を見て、各字のハンベトを空白区切りで入力します。",
       quizModeHv2Word: "ハンベト記入",
-      quizModeWord2On: "漢字 → 読み",
+      quizModeWord2On: "読みを記入",
       quizTitleHv2Word: "ハンベトを自分で記入",
-      quizTitleWord2On: "漢字語を見て読みを選ぶ",
+      quizTitleWord2On: "日本語読みを自分で記入",
       quizIntroHv2Word: "漢字語を見て、各字のハンベトを空白区切りで入力。例：愛情 → ái tình",
-      quizIntroWord2On: "題の二文字語に合う日本語読みを、四択から選びます。",
+      quizIntroWord2On: "漢字語を見て、日本語読み（かな）を自分で入力。例：愛情 → あいじょう",
       btnQuizNext: "次の問題",
       btnQuizCheck: "確認",
       labQuizHvInput: "ハンベト（空白区切り）",
+      labQuizOnInput: "日本語読み",
       quizHvInputPh: "例：ái tình",
+      quizOnInputPh: "例：あいじょう",
       quizCorrect: "正解です。",
       quizWrong: "不正解。この問題はあとで再び出ます。",
       quizWrongReveal: "不正解。正解：{answer}",
@@ -372,15 +376,17 @@
       quizTitle: "Ghi chú Hán-Việt cho từ",
       quizIntro: "Nhìn chữ Hán và tự gõ Hán-Việt từng chữ, cách nhau bằng dấu cách.",
       quizModeHv2Word: "Ghi Hán-Việt",
-      quizModeWord2On: "Xem chữ → chọn đọc",
+      quizModeWord2On: "Ghi cách đọc Nhật",
       quizTitleHv2Word: "Ghi chú Hán-Việt cho từ",
-      quizTitleWord2On: "Xem cụm chữ, chọn cách đọc Nhật",
+      quizTitleWord2On: "Ghi chú cách đọc tiếng Nhật",
       quizIntroHv2Word: "Nhìn chữ Hán và tự gõ Hán-Việt từng chữ, cách nhau bằng dấu cách. VD: 愛情 → ái tình",
-      quizIntroWord2On: "Xem cụm hai chữ ở đề bài, chọn đúng cách đọc tiếng Nhật trong bốn lựa chọn.",
+      quizIntroWord2On: "Nhìn chữ Hán và tự gõ cách đọc tiếng Nhật (kana). VD: 愛情 → あいじょう",
       btnQuizNext: "Câu sau",
       btnQuizCheck: "Kiểm tra",
       labQuizHvInput: "Hán-Việt (cách nhau bằng dấu cách)",
+      labQuizOnInput: "Cách đọc tiếng Nhật",
       quizHvInputPh: "VD: ái tình",
+      quizOnInputPh: "VD: あいじょう",
       quizCorrect: "Đúng.",
       quizWrong: "Chưa đúng — câu này sẽ xuất hiện lại sau.",
       quizWrongReveal: "Chưa đúng. Đáp án: {answer}",
@@ -2498,10 +2504,6 @@
     return quizMode === "word2on";
   }
 
-  function isQuizTypeHvMode() {
-    return quizMode === "hv2word";
-  }
-
   function expectedHvSpaced(entry) {
     if (!entry) return "";
     var rows = entryKanjiRows(entry);
@@ -2520,7 +2522,27 @@
     return hvTokens(normalizeHv(s)).join(" ");
   }
 
-  function typedHvMatches(user, expected) {
+  function toHiragana(s) {
+    return String(s || "").replace(/[\u30a1-\u30f6]/g, function (ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0x60);
+    });
+  }
+
+  function normalizeTypedOn(s) {
+    return toHiragana(String(s || ""))
+      .toLowerCase()
+      .replace(/[\s・･\.．\-ー]/g, "")
+      .trim();
+  }
+
+  function expectedOnReading(entry) {
+    return normalizeTypedOn(entry && entry.on ? entry.on : "");
+  }
+
+  function typedAnswerMatches(user, expected, mode) {
+    if (mode === "word2on") {
+      return normalizeTypedOn(user) === normalizeTypedOn(expected);
+    }
     return normalizeTypedHv(user) === normalizeTypedHv(expected);
   }
 
@@ -2536,9 +2558,14 @@
     document.getElementById("quizIntro").textContent = t(wordMode ? "quizIntroWord2On" : "quizIntroHv2Word");
     document.getElementById("quizModeHv2Word").textContent = t("quizModeHv2Word");
     document.getElementById("quizModeWord2On").textContent = t("quizModeWord2On");
-    document.getElementById("labQuizHvInput").textContent = t("labQuizHvInput");
+    document.getElementById("labQuizHvInput").textContent = t(
+      wordMode ? "labQuizOnInput" : "labQuizHvInput"
+    );
     document.getElementById("quizSubmit").textContent = t("btnQuizCheck");
-    document.getElementById("quizHvInput").setAttribute("placeholder", t("quizHvInputPh"));
+    document.getElementById("quizHvInput").setAttribute(
+      "placeholder",
+      t(wordMode ? "quizOnInputPh" : "quizHvInputPh")
+    );
     var switcher = document.getElementById("quizModeSwitcher");
     if (switcher) switcher.setAttribute("aria-label", t(wordMode ? "quizTitleWord2On" : "quizTitleHv2Word"));
     refreshQuizModeSwitcher();
@@ -2552,16 +2579,6 @@
     quizSeenIds.clear();
     refreshQuizModeUi();
     if (currentView === "quiz") nextQuizQuestion();
-  }
-
-  function shuffleArr(a) {
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = (Math.random() * (i + 1)) | 0;
-      var t0 = a[i];
-      a[i] = a[j];
-      a[j] = t0;
-    }
-    return a;
   }
 
   function refreshTabsActive() {
@@ -2634,56 +2651,6 @@
     return a;
   }
 
-  function pickThreeQuizDistractors(ci, pool, distinctOn) {
-    var correct = entries[ci];
-    var ks = kanjiChars(correct.word);
-    var candSet = new Set();
-    function tryAdd(id) {
-      if (id === ci) return;
-      var e = entries[id];
-      if (kanjiChars(e.word).length !== 2) return;
-      if (distinctOn) {
-        if (!e.on || !String(e.on).trim() || e.on === correct.on) return;
-      }
-      candSet.add(id);
-    }
-    function addFrom(ch) {
-      (charIndex[ch] || []).forEach(function (x) {
-        tryAdd(x.id);
-      });
-    }
-    if (ks.length >= 2) {
-      addFrom(ks[0]);
-      addFrom(ks[1]);
-    }
-    var distr = Array.from(candSet);
-    shuffleArr(distr);
-    var picks = [];
-    var usedOn = distinctOn ? new Set([correct.on]) : null;
-    for (var d = 0; d < distr.length && picks.length < 3; d++) {
-      var id = distr[d];
-      if (usedOn) {
-        var on = entries[id].on;
-        if (usedOn.has(on)) continue;
-        usedOn.add(on);
-      }
-      picks.push(id);
-    }
-    var tries = 0;
-    while (picks.length < 3 && tries < 600) {
-      tries++;
-      var r = pool[(Math.random() * pool.length) | 0];
-      if (r === ci || picks.indexOf(r) >= 0) continue;
-      if (usedOn) {
-        var on2 = entries[r].on;
-        if (!on2 || usedOn.has(on2)) continue;
-        usedOn.add(on2);
-      }
-      picks.push(r);
-    }
-    return picks.length === 3 ? picks : null;
-  }
-
   function pickQuizQuestionIndex(pool, avoidId) {
     var pending = [];
     for (var i = 0; i < pool.length; i++) {
@@ -2714,18 +2681,19 @@
     }, delayMs);
   }
 
-  function submitTypedHvAnswer() {
-    if (!isQuizTypeHvMode() || quizLocked) return;
-    if (quizAnswerIdx < 0) return;
+  function submitTypedQuizAnswer() {
+    if (quizLocked || quizAnswerIdx < 0) return;
+    var wordMode = isQuizWordMode();
     var input = document.getElementById("quizHvInput");
     var submitBtn = document.getElementById("quizSubmit");
     var fb = document.getElementById("quizFeedback");
     var correct = entries[quizAnswerIdx];
-    var expected = expectedHvSpaced(correct);
+    var expected = wordMode ? expectedOnReading(correct) : expectedHvSpaced(correct);
     var user = input ? input.value : "";
-    if (!normalizeTypedHv(user)) {
+    var normalized = wordMode ? normalizeTypedOn(user) : normalizeTypedHv(user);
+    if (!normalized) {
       fb.className = "quiz-feedback bad";
-      fb.textContent = t("labQuizHvInput");
+      fb.textContent = t(wordMode ? "labQuizOnInput" : "labQuizHvInput");
       if (input) input.focus();
       return;
     }
@@ -2735,12 +2703,13 @@
       input.classList.remove("ok", "bad");
     }
     if (submitBtn) submitBtn.disabled = true;
-    var ok = typedHvMatches(user, expected);
+    var ok = typedAnswerMatches(user, expected, quizMode);
     if (input) input.classList.add(ok ? "ok" : "bad");
     fb.className = "quiz-feedback " + (ok ? "ok" : "bad");
-    fb.textContent = ok
-      ? t("quizCorrect")
-      : t("quizWrongReveal", { answer: expected || normalizeHv(correct.hv || "") });
+    var reveal = wordMode
+      ? String(correct.on || "").trim()
+      : expected || normalizeHv(correct.hv || "");
+    fb.textContent = ok ? t("quizCorrect") : t("quizWrongReveal", { answer: reveal });
     if (ok) {
       quizSeenIds.add(quizAnswerIdx);
       renderProgressBar();
@@ -2757,7 +2726,6 @@
     }
     quizLocked = false;
     var wordMode = isQuizWordMode();
-    var typeHv = isQuizTypeHvMode();
     var pool = wordMode ? twoCharOnIndices() : twoCharIndices();
     var fb = document.getElementById("quizFeedback");
     var opts = document.getElementById("quizOptions");
@@ -2767,19 +2735,24 @@
     var submitBtn = document.getElementById("quizSubmit");
     fb.textContent = "";
     fb.className = "quiz-feedback";
-    opts.innerHTML = "";
+    if (opts) {
+      opts.innerHTML = "";
+      opts.hidden = true;
+    }
     promptEl.classList.toggle("quiz-prompt-word", true);
-    if (typeWrap) typeWrap.hidden = !typeHv;
-    opts.hidden = typeHv;
+    if (typeWrap) typeWrap.hidden = false;
     if (input) {
       input.disabled = false;
       input.value = "";
       input.classList.remove("ok", "bad");
+      input.setAttribute("placeholder", t(wordMode ? "quizOnInputPh" : "quizHvInputPh"));
     }
     if (submitBtn) submitBtn.disabled = false;
+    document.getElementById("labQuizHvInput").textContent = t(
+      wordMode ? "labQuizOnInput" : "labQuizHvInput"
+    );
 
-    var minPool = typeHv ? 1 : 4;
-    if (pool.length < minPool) {
+    if (pool.length < 1) {
       promptEl.textContent = "\u2014";
       fb.textContent = t(wordMode ? "quizNotEnoughOn" : "quizNotEnough");
       quizAnswerIdx = -1;
@@ -2791,54 +2764,11 @@
     quizAnswerIdx = ci;
     promptEl.textContent = correct.word;
 
-    if (typeHv) {
-      if (input) {
-        window.requestAnimationFrame(function () {
-          if (currentView === "quiz" && !input.disabled) input.focus();
-        });
-      }
-      renderProgressBar();
-      return;
-    }
-
-    var picks = pickThreeQuizDistractors(ci, pool, true);
-    if (!picks) {
-      promptEl.textContent = "\u2014";
-      fb.textContent = t("quizNotEnoughOn");
-      quizAnswerIdx = -1;
-      return;
-    }
-    var choiceIdxs = [ci, picks[0], picks[1], picks[2]];
-    shuffleArr(choiceIdxs);
-    choiceIdxs.forEach(function (ix) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "quiz-opt quiz-opt-reading";
-      b.textContent = entries[ix].on;
-      b.setAttribute("data-idx", String(ix));
-      b.addEventListener("click", function () {
-        if (b.disabled) return;
-        var chose = parseInt(b.getAttribute("data-idx"), 10);
-        var all = opts.querySelectorAll(".quiz-opt");
-        for (var q = 0; q < all.length; q++) {
-          var btn = all[q];
-          btn.disabled = true;
-          var ix2 = parseInt(btn.getAttribute("data-idx"), 10);
-          if (ix2 === quizAnswerIdx) btn.classList.add("correct");
-          else if (btn === b && ix2 !== quizAnswerIdx) btn.classList.add("wrong");
-        }
-        fb.className = "quiz-feedback " + (chose === quizAnswerIdx ? "ok" : "bad");
-        fb.textContent = chose === quizAnswerIdx ? t("quizCorrect") : t("quizWrong");
-        if (chose === quizAnswerIdx) {
-          quizSeenIds.add(quizAnswerIdx);
-          renderProgressBar();
-          scheduleQuizAdvance(quizAnswerIdx, 650);
-        } else {
-          scheduleQuizAdvance(quizAnswerIdx, 1000);
-        }
+    if (input) {
+      window.requestAnimationFrame(function () {
+        if (currentView === "quiz" && !input.disabled) input.focus();
       });
-      opts.appendChild(b);
-    });
+    }
     renderProgressBar();
   }
 
@@ -2933,12 +2863,12 @@
   });
 
   document.getElementById("quizSubmit").addEventListener("click", function () {
-    submitTypedHvAnswer();
+    submitTypedQuizAnswer();
   });
   document.getElementById("quizHvInput").addEventListener("keydown", function (e) {
     if (e.key === "Enter") {
       e.preventDefault();
-      submitTypedHvAnswer();
+      submitTypedQuizAnswer();
     }
   });
 
