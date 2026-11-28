@@ -730,64 +730,45 @@ button.bubble:hover {
 
 .bubble-side.left-top {
   top: 28px;
-  left: 52px;
+  left: 16px;
 }
 
 .bubble-side.left-bottom {
   bottom: 28px;
-  left: 52px;
+  left: 16px;
 }
 
 .bubble-side.right-top {
   top: 28px;
-  right: 52px;
+  right: 16px;
 }
 
 .bubble-side.right-bottom {
   bottom: 28px;
-  right: 52px;
+  right: 16px;
 }
 
-/* Overflow same-kanji chips along outer edges (single column) */
-.overflow-rail {
+/* Overflow chips pack into free gaps (avoid covering main/side bubbles) */
+.overflow-layer {
   position: absolute;
-  top: 12px;
-  bottom: 12px;
-  display: flex;
-  flex-direction: column;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  width: 42px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  scrollbar-width: thin;
+  inset: 0;
   z-index: 4;
   pointer-events: none;
 }
 
-.overflow-rail-left {
-  left: 4px;
-}
-
-.overflow-rail-right {
-  right: 4px;
-}
-
 .bubble-chip {
   pointer-events: auto;
-  flex: 0 0 auto;
-  width: 40px;
-  min-width: 40px;
-  height: 40px;
+  position: absolute;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
   padding: 0;
   border: 2px solid var(--yellow-dark);
   border-radius: 999px;
   background: var(--card);
   color: inherit;
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -1510,23 +1491,15 @@ details.lib-all summary {
 
   .bubble-side.left-top,
   .bubble-side.left-bottom {
-    left: 46px;
+    left: 12px;
   }
 
   .bubble-side.right-top,
   .bubble-side.right-bottom {
-    right: 46px;
-  }
-
-  .overflow-rail {
-    width: 36px;
-    gap: 4px;
+    right: 12px;
   }
 
   .bubble-chip {
-    width: 34px;
-    min-width: 34px;
-    height: 34px;
     font-size: 0.7rem;
   }
 
@@ -1609,43 +1582,25 @@ details.lib-all summary {
 
   .bubble-side.left-top {
     top: 4px;
-    left: 34px;
+    left: 0;
   }
 
   .bubble-side.left-bottom {
     bottom: 56px;
-    left: 34px;
+    left: 0;
   }
 
   .bubble-side.right-top {
     top: 4px;
-    right: 34px;
+    right: 0;
   }
 
   .bubble-side.right-bottom {
     bottom: 56px;
-    right: 34px;
-  }
-
-  .overflow-rail {
-    top: 4px;
-    bottom: 52px;
-    width: 30px;
-    gap: 3px;
-  }
-
-  .overflow-rail-left {
-    left: 1px;
-  }
-
-  .overflow-rail-right {
-    right: 1px;
+    right: 0;
   }
 
   .bubble-chip {
-    width: 28px;
-    min-width: 28px;
-    height: 28px;
     font-size: 0.62rem;
     border-width: 1.5px;
   }

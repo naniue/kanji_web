@@ -1367,20 +1367,171 @@
     return el;
   }
 
-  function appendOverflowRail(container, partners, side, mainWordItem) {
+  function relativeBox(el, rootRect) {
+    const r = el.getBoundingClientRect();
+    return {
+      left: r.left - rootRect.left,
+      top: r.top - rootRect.top,
+      right: r.right - rootRect.left,
+      bottom: r.bottom - rootRect.top,
+    };
+  }
+
+  function boxesOverlap(a, b, pad) {
+    pad = pad == null ? 6 : pad;
+    return !(
+      a.right + pad <= b.left ||
+      a.left - pad >= b.right ||
+      a.bottom + pad <= b.top ||
+      a.top - pad >= b.bottom
+    );
+  }
+
+  function overflowChipMetrics() {
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      return { size: 28, gap: 4 };
+    }
+    if (window.matchMedia("(max-width: 1100px)").matches) {
+      return { size: 34, gap: 5 };
+    }
+    return { size: 38, gap: 6 };
+  }
+
+  function collectOverflowSlots(root, side, forbidden, sideBubbles) {
+    const metrics = overflowChipMetrics();
+    const size = metrics.size;
+    const step = size + metrics.gap;
+    const w = root.clientWidth;
+    const h = root.clientHeight;
+    const pad = 6;
+    var xStart;
+    var xEnd;
+    if (side === "left") {
+      xStart = pad;
+      xEnd = Math.min(w * 0.42, w * 0.5 - 36);
+    } else {
+      xEnd = w - pad;
+      xStart = Math.max(w * 0.58, w * 0.5 + 36);
+    }
+    if (xEnd - xStart < size) return [];
+
+    // Prefer the vertical gap between the two large side bubbles.
+    var gapTop = h * 0.35;
+    var gapBottom = h * 0.65;
+    if (sideBubbles && sideBubbles.length) {
+      var tops = [];
+      var bottoms = [];
+      sideBubbles.forEach(function (box) {
+        tops.push(box.top);
+        bottoms.push(box.bottom);
+      });
+      tops.sort(function (a, b) {
+        return a - b;
+      });
+      bottoms.sort(function (a, b) {
+        return a - b;
+      });
+      if (sideBubbles.length >= 2) {
+        gapTop = bottoms[0];
+        gapBottom = tops[tops.length - 1];
+      } else {
+        // One bubble: use the larger empty band on that side.
+        if (tops[0] > h - bottoms[0]) {
+          gapTop = pad;
+          gapBottom = tops[0];
+        } else {
+          gapTop = bottoms[0];
+          gapBottom = h - pad;
+        }
+      }
+    }
+    if (gapBottom - gapTop < size + 8) {
+      gapTop = h * 0.32;
+      gapBottom = h * 0.68;
+    }
+
+    const slots = [];
+    var y;
+    var x;
+    for (y = pad; y + size <= h - pad; y += step) {
+      if (side === "left") {
+        for (x = xStart; x + size <= xEnd; x += step) {
+          slots.push({ x: x, y: y, size: size });
+        }
+      } else {
+        for (x = xEnd - size; x >= xStart; x -= step) {
+          slots.push({ x: x, y: y, size: size });
+        }
+      }
+    }
+
+    const free = slots.filter(function (slot) {
+      const box = {
+        left: slot.x,
+        top: slot.y,
+        right: slot.x + slot.size,
+        bottom: slot.y + slot.size,
+      };
+      for (var i = 0; i < forbidden.length; i++) {
+        if (boxesOverlap(box, forbidden[i], 8)) return false;
+      }
+      return true;
+    });
+
+    function inPreferredGap(slot) {
+      var mid = slot.y + slot.size / 2;
+      return mid >= gapTop && mid <= gapBottom;
+    }
+
+    free.sort(function (a, b) {
+      var aGap = inPreferredGap(a) ? 0 : 1;
+      var bGap = inPreferredGap(b) ? 0 : 1;
+      if (aGap !== bGap) return aGap - bGap;
+      if (a.y !== b.y) return a.y - b.y;
+      return side === "left" ? a.x - b.x : b.x - a.x;
+    });
+
+    return free;
+  }
+
+  function placeOverflowChips(root, partners, side, mainWordItem, forbiddenEls, sideBubbleEls) {
     const overflow = partners.slice(2);
     if (!overflow.length) return;
-    const rail = document.createElement("div");
-    rail.className = "overflow-rail overflow-rail-" + side;
-    rail.setAttribute("role", "group");
-    rail.setAttribute(
+
+    const rootRect = root.getBoundingClientRect();
+    const forbidden = [];
+    forbiddenEls.forEach(function (el) {
+      if (!el) return;
+      forbidden.push(relativeBox(el, rootRect));
+    });
+    const sideBoxes = [];
+    (sideBubbleEls || []).forEach(function (el) {
+      if (!el) return;
+      sideBoxes.push(relativeBox(el, rootRect));
+    });
+
+    const slots = collectOverflowSlots(root, side, forbidden, sideBoxes);
+    const group = document.createElement("div");
+    group.className = "overflow-layer overflow-layer-" + side;
+    group.setAttribute("role", "group");
+    group.setAttribute(
       "aria-label",
       side === "left" ? "更多左侧同字词" : "更多右侧同字词"
     );
+
     overflow.forEach(function (p, i) {
-      rail.appendChild(makeOverflowKanjiChip(p, mainWordItem, i));
+      if (i >= slots.length) return;
+      const slot = slots[i];
+      const chip = makeOverflowKanjiChip(p, mainWordItem, i);
+      chip.style.width = slot.size + "px";
+      chip.style.height = slot.size + "px";
+      chip.style.minWidth = slot.size + "px";
+      chip.style.left = slot.x + "px";
+      chip.style.top = slot.y + "px";
+      group.appendChild(chip);
     });
-    container.appendChild(rail);
+
+    if (group.childNodes.length) root.appendChild(group);
   }
 
   function getLearnPoolPosition() {
@@ -1449,12 +1600,34 @@
       ["right-top", rightPartners[0]],
       ["right-bottom", rightPartners[1]],
     ];
+    const sideBubbleEls = { left: [], right: [] };
     corners.forEach(function (pair) {
       if (!pair[1]) return;
-      viz.appendChild(makeMiniBubble(pair[1], item, mainKanjiColorMap, pair[0]));
+      const bubble = makeMiniBubble(pair[1], item, mainKanjiColorMap, pair[0]);
+      viz.appendChild(bubble);
+      if (pair[0].indexOf("left") === 0) sideBubbleEls.left.push(bubble);
+      else sideBubbleEls.right.push(bubble);
     });
-    appendOverflowRail(viz, leftPartners, "left", item);
-    appendOverflowRail(viz, rightPartners, "right", item);
+
+    window.requestAnimationFrame(function () {
+      if (!viz.contains(main)) return;
+      placeOverflowChips(
+        viz,
+        leftPartners,
+        "left",
+        item,
+        [main].concat(sideBubbleEls.left),
+        sideBubbleEls.left
+      );
+      placeOverflowChips(
+        viz,
+        rightPartners,
+        "right",
+        item,
+        [main].concat(sideBubbleEls.right),
+        sideBubbleEls.right
+      );
+    });
 
     btnPrev.disabled = poolCursor <= 0;
 
