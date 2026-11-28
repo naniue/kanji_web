@@ -246,6 +246,8 @@
       homeModeWord: "词汇",
       homeModeKanji: "汉字",
       homeModeAria: "显示模式",
+      kanjiMeaningEditHint: "点击编辑越南语解释",
+      kanjiMeaningPlaceholder: "输入越南语解释…",
       learnPoolCountKanji: "{n}/{total}字",
       learnPoolCountKanjiUnknown: "—/{total}字",
       searchLearnFilterEmptyKanji: "没有符合 {q} 的汉字",
@@ -321,6 +323,8 @@
       homeModeWord: "語彙",
       homeModeKanji: "漢字",
       homeModeAria: "表示モード",
+      kanjiMeaningEditHint: "クリックしてベトナム語の意味を編集",
+      kanjiMeaningPlaceholder: "ベトナム語の意味を入力…",
       learnPoolCountKanji: "{n}/{total}字",
       learnPoolCountKanjiUnknown: "—/{total}字",
       searchLearnFilterEmptyKanji: "{q} に合う漢字がありません",
@@ -396,6 +400,8 @@
       homeModeWord: "Từ vựng",
       homeModeKanji: "Chữ Hán",
       homeModeAria: "Chế độ hiển thị",
+      kanjiMeaningEditHint: "Bấm để sửa nghĩa tiếng Việt",
+      kanjiMeaningPlaceholder: "Nhập nghĩa tiếng Việt…",
       learnPoolCountKanji: "{n}/{total} chữ",
       learnPoolCountKanjiUnknown: "—/{total} chữ",
       searchLearnFilterEmptyKanji: "Không có chữ Hán phù hợp {q}",
@@ -646,6 +652,45 @@
     return idx;
   }
 
+  var KANJI_MEANING_EDITS_KEY = "kanjiLearnKanjiMeanings";
+
+  function loadKanjiMeaningEdits() {
+    try {
+      var o = JSON.parse(localStorage.getItem(KANJI_MEANING_EDITS_KEY) || "{}");
+      return o && typeof o === "object" ? o : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveKanjiMeaningEdit(ch, text) {
+    if (!ch) return;
+    var m = loadKanjiMeaningEdits();
+    m[ch] = String(text || "");
+    localStorage.setItem(KANJI_MEANING_EDITS_KEY, JSON.stringify(m));
+  }
+
+  function wordVietnameseTip(entry) {
+    if (!entry) return "";
+    var note = getUserNote(entry.word);
+    if (note && note.vi && String(note.vi).trim()) return String(note.vi).trim();
+    return (entry.hv || "").trim();
+  }
+
+  function applyWordViTip(el, entry) {
+    if (!el) return;
+    var tip = wordVietnameseTip(entry);
+    if (tip) {
+      el.setAttribute("data-vi-tip", tip);
+      // Prefer custom CSS tip; skip native title to avoid double tooltips.
+      el.removeAttribute("title");
+      el.setAttribute("aria-label", (entry.word || "") + " — " + tip);
+    } else {
+      el.removeAttribute("data-vi-tip");
+      el.removeAttribute("title");
+    }
+  }
+
   function rebuildMergedState() {
     var base = DATA.entries.map(function (e, i) {
       return Object.assign({}, e, { id: i, customKey: null });
@@ -669,18 +714,33 @@
       e.id = i;
     });
     charIndex = buildCharIndexFromEntries(entries);
-    kanjiUnits = (KANJI_DATA.units || []).map(function (u, i) {
+    var meaningEdits = loadKanjiMeaningEdits();
+    kanjiUnits = (KANJI_DATA.units || []).map(function (u) {
+      var wordIds = (u.wordIds || []).filter(function (id) {
+        return id >= 0 && id < entries.length;
+      });
+      var meaningVi =
+        Object.prototype.hasOwnProperty.call(meaningEdits, u.char)
+          ? String(meaningEdits[u.char] || "")
+          : u.meaningVi || "";
       return {
-        id: i,
+        id: 0,
         char: u.char,
         hv: u.hv || "",
         on: u.on || "",
         kun: u.kun || "",
-        meaningVi: u.meaningVi || "",
-        wordIds: (u.wordIds || []).filter(function (id) {
-          return id >= 0 && id < entries.length;
-        }),
+        meaningVi: meaningVi,
+        wordIds: wordIds,
+        freq: wordIds.length,
       };
+    });
+    // High frequency first (how many vocab words contain the kanji).
+    kanjiUnits.sort(function (a, b) {
+      if (b.freq !== a.freq) return b.freq - a.freq;
+      return a.char.localeCompare(b.char, "ja");
+    });
+    kanjiUnits.forEach(function (u, i) {
+      u.id = i;
     });
   }
 
@@ -1417,7 +1477,7 @@
         "</div><div class=\"mini-char\">" +
         escapeHtml(p.compoundWord) +
         "</div>";
-    el.title = p.pattern + " ← " + mainWordItem.word + " / " + p.anchorChar;
+    applyWordViTip(el, entry || { word: p.compoundWord, hv: p.compoundHv });
     el.addEventListener("click", function () {
       goToEntry(p.compoundId);
     });
@@ -1429,9 +1489,9 @@
     el.type = "button";
     el.className = "bubble-chip";
     el.textContent = p.compoundWord;
-    el.title = p.pattern + " ← " + mainWordItem.word + " / " + p.anchorChar;
     el.setAttribute("data-anchor", p.anchorChar);
-    el.setAttribute("aria-label", p.compoundWord);
+    const entry = entries[p.compoundId];
+    applyWordViTip(el, entry || { word: p.compoundWord, hv: p.compoundHv });
     if (chipIndex != null) {
       el.style.setProperty("--chip-i", String(chipIndex));
     }
@@ -1691,9 +1751,17 @@
         escapeHtml(HV_ENDING_RULES[ruleKey]) +
         "</div></div>"
       : "";
-    var meaning = unit.meaningVi
-      ? "<p class=\"kanji-meaning-vi\">" + escapeHtml(unit.meaningVi) + "</p>"
-      : "";
+    var hasMeaning = !!(unit.meaningVi && String(unit.meaningVi).trim());
+    var meaning =
+      "<button type=\"button\" class=\"kanji-meaning-vi" +
+      (hasMeaning ? "" : " is-empty") +
+      "\" id=\"kanjiMeaningVi\" title=\"" +
+      escapeHtml(t("kanjiMeaningEditHint")) +
+      "\">" +
+      (hasMeaning
+        ? escapeHtml(unit.meaningVi)
+        : escapeHtml(t("kanjiMeaningEditHint"))) +
+      "</button>";
     return (
       "<div class=\"main-chars kanji-mode-chars\">" +
       "<div class=\"main-char-col side-rule\">" +
@@ -1712,6 +1780,59 @@
     );
   }
 
+  function wireKanjiMeaningEditor(unit, mainEl) {
+    var btn = mainEl.querySelector("#kanjiMeaningVi");
+    if (!btn || !unit) return;
+    btn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (mainEl.querySelector(".kanji-meaning-input")) return;
+      var input = document.createElement("textarea");
+      input.className = "kanji-meaning-input";
+      input.rows = 2;
+      input.value = unit.meaningVi || "";
+      input.placeholder = t("kanjiMeaningPlaceholder");
+      input.setAttribute("aria-label", t("kanjiMeaningPlaceholder"));
+      btn.replaceWith(input);
+      input.focus();
+      input.select();
+
+      var finished = false;
+      function finish(save) {
+        if (finished) return;
+        finished = true;
+        if (save) {
+          var next = input.value.replace(/\s+/g, " ").trim();
+          unit.meaningVi = next;
+          saveKanjiMeaningEdit(unit.char, next);
+        }
+        var fresh = document.createElement("button");
+        fresh.type = "button";
+        fresh.id = "kanjiMeaningVi";
+        fresh.className =
+          "kanji-meaning-vi" + (unit.meaningVi ? "" : " is-empty");
+        fresh.title = t("kanjiMeaningEditHint");
+        fresh.textContent = unit.meaningVi || t("kanjiMeaningEditHint");
+        input.replaceWith(fresh);
+        wireKanjiMeaningEditor(unit, mainEl);
+      }
+
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          finish(false);
+        } else if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          e.stopPropagation();
+          finish(true);
+        }
+      });
+      input.addEventListener("blur", function () {
+        finish(true);
+      });
+    });
+  }
+
   function renderKanjiViz() {
     var unit = kanjiUnits[curId];
     if (!unit) {
@@ -1725,6 +1846,7 @@
     main.className = "bubble bubble-main main-bubble kanji-main";
     main.innerHTML = renderKanjiMainHtml(unit);
     viz.appendChild(main);
+    wireKanjiMeaningEditor(unit, main);
 
     var words = listWordsForKanjiUnit(unit);
     var partners = words.map(function (e) {

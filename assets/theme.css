@@ -751,12 +751,134 @@ button.bubble:hover {
 }
 
 .kanji-meaning-vi {
+  display: block;
+  width: 100%;
   margin: 4px 0 0;
+  padding: 4px 8px;
+  border: 1px dashed transparent;
+  border-radius: 8px;
+  background: transparent;
   text-align: center;
+  font: inherit;
   font-size: 0.92rem;
   line-height: 1.45;
   color: var(--muted);
   font-weight: 600;
+  cursor: text;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.kanji-meaning-vi:hover,
+.kanji-meaning-vi:focus-visible {
+  border-color: rgba(234, 179, 8, 0.55);
+  background: rgba(250, 204, 21, 0.08);
+  outline: none;
+  color: inherit;
+}
+
+.kanji-meaning-vi.is-empty {
+  font-weight: 500;
+  font-size: 0.82rem;
+  opacity: 0.72;
+  font-style: italic;
+}
+
+.kanji-meaning-input {
+  display: block;
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  border: 1.5px solid rgba(234, 179, 8, 0.7);
+  border-radius: 8px;
+  background: var(--card, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: center;
+  resize: vertical;
+  min-height: 2.6em;
+  box-sizing: border-box;
+}
+
+.kanji-meaning-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.25);
+}
+
+[data-vi-tip] {
+  position: relative;
+}
+
+.bubble-side[data-vi-tip]::after,
+.mini.bubble-side[data-vi-tip]::after,
+.bubble-chip[data-vi-tip]::after {
+  content: attr(data-vi-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%) translateY(4px);
+  min-width: max-content;
+  max-width: 220px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(28, 25, 23, 0.92);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+  white-space: normal;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.bubble-side.left-top[data-vi-tip]::after,
+.bubble-side.left-bottom[data-vi-tip]::after {
+  left: 0;
+  transform: translateX(0) translateY(4px);
+}
+
+.bubble-side.right-top[data-vi-tip]::after,
+.bubble-side.right-bottom[data-vi-tip]::after {
+  left: auto;
+  right: 0;
+  transform: translateX(0) translateY(4px);
+}
+
+.bubble-side[data-vi-tip]:hover::after,
+.bubble-side[data-vi-tip]:focus-visible::after,
+.mini.bubble-side[data-vi-tip]:hover::after,
+.mini.bubble-side[data-vi-tip]:focus-visible::after,
+.bubble-chip[data-vi-tip]:hover::after,
+.bubble-chip[data-vi-tip]:focus-visible::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.bubble-side.left-top[data-vi-tip]:hover::after,
+.bubble-side.left-top[data-vi-tip]:focus-visible::after,
+.bubble-side.left-bottom[data-vi-tip]:hover::after,
+.bubble-side.left-bottom[data-vi-tip]:focus-visible::after {
+  transform: translateX(0) translateY(0);
+}
+
+.bubble-side.right-top[data-vi-tip]:hover::after,
+.bubble-side.right-top[data-vi-tip]:focus-visible::after,
+.bubble-side.right-bottom[data-vi-tip]:hover::after,
+.bubble-side.right-bottom[data-vi-tip]:focus-visible::after {
+  transform: translateX(0) translateY(0);
+}
+
+body.dark-mode .bubble-side[data-vi-tip]::after,
+body.dark-mode .mini.bubble-side[data-vi-tip]::after,
+body.dark-mode .bubble-chip[data-vi-tip]::after {
+  background: rgba(250, 250, 249, 0.96);
+  color: #1c1917;
 }
 
 .bubble-side,
