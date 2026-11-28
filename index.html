@@ -109,6 +109,20 @@
               <p class="sub" id="quizIntro"></p>
             </div>
             <div class="quiz-hv" id="quizHvPrompt">—</div>
+            <div class="quiz-type-wrap" id="quizTypeWrap" hidden>
+              <label class="quiz-type-label" for="quizHvInput" id="labQuizHvInput"></label>
+              <div class="quiz-type-row">
+                <input
+                  type="text"
+                  id="quizHvInput"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                />
+                <button type="button" id="quizSubmit" class="primary"></button>
+              </div>
+            </div>
             <div class="quiz-grid" id="quizOptions"></div>
             <p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p>
             <div class="bottom-links" id="quizBottomNav"></div>
@@ -193,17 +207,21 @@
       tabHome: "主页",
       tabQuiz: "单词测试",
       tabAdd: "新词",
-      quizTitle: "听汉越音，选汉字词",
-      quizIntro: "听朗读的汉越音，在四个相似的两字词里点选正确的一项。",
-      quizModeHv2Word: "听汉越音 → 选词",
+      quizTitle: "给词汇标注汉越音",
+      quizIntro: "看汉字词，自己输入每个字的汉越音，字与字之间用空格隔开。",
+      quizModeHv2Word: "标汉越音",
       quizModeWord2On: "看汉字 → 选读音",
-      quizTitleHv2Word: "听汉越音，选汉字词",
+      quizTitleHv2Word: "给词汇标注汉越音",
       quizTitleWord2On: "看汉字词，选日语读音",
-      quizIntroHv2Word: "听朗读的汉越音，在四个相似的两字词里点选正确的一项。",
+      quizIntroHv2Word: "看汉字词，自己输入每个字的汉越音，字与字之间用空格隔开。例：愛情 → ái tình",
       quizIntroWord2On: "看题目中的两字词，在四个日语读音里点选正确的一项。",
       btnQuizNext: "下一题",
+      btnQuizCheck: "检查",
+      labQuizHvInput: "汉越音（空格分隔）",
+      quizHvInputPh: "例：ái tình",
       quizCorrect: "正确。",
       quizWrong: "答错了，这道题稍后会再次出现。",
+      quizWrongReveal: "答错了。正确答案：{answer}",
       quizNotEnough: "两字词不足，无法出题。",
       quizNotEnoughOn: "有两字读音的词不足，无法出题。",
       addPageTitle: "词条与说明",
@@ -270,17 +288,21 @@
       tabHome: "ホーム",
       tabQuiz: "テスト",
       tabAdd: "新語",
-      quizTitle: "ハンベトを聞いて漢字語を選ぶ",
-      quizIntro: "読まれたハンベトに合う二文字語を、似た四択から選びます。",
-      quizModeHv2Word: "ハンベト → 語",
+      quizTitle: "ハンベトを自分で記入",
+      quizIntro: "漢字語を見て、各字のハンベトを空白区切りで入力します。",
+      quizModeHv2Word: "ハンベト記入",
       quizModeWord2On: "漢字 → 読み",
-      quizTitleHv2Word: "ハンベトを聞いて漢字語を選ぶ",
+      quizTitleHv2Word: "ハンベトを自分で記入",
       quizTitleWord2On: "漢字語を見て読みを選ぶ",
-      quizIntroHv2Word: "読まれたハンベトに合う二文字語を、似た四択から選びます。",
+      quizIntroHv2Word: "漢字語を見て、各字のハンベトを空白区切りで入力。例：愛情 → ái tình",
       quizIntroWord2On: "題の二文字語に合う日本語読みを、四択から選びます。",
       btnQuizNext: "次の問題",
+      btnQuizCheck: "確認",
+      labQuizHvInput: "ハンベト（空白区切り）",
+      quizHvInputPh: "例：ái tình",
       quizCorrect: "正解です。",
       quizWrong: "不正解。この問題はあとで再び出ます。",
+      quizWrongReveal: "不正解。正解：{answer}",
       quizNotEnough: "二文字語が不足しています。",
       quizNotEnoughOn: "読み付きの二文字語が不足しています。",
       addPageTitle: "語とメモ",
@@ -347,17 +369,21 @@
       tabHome: "Trang chính",
       tabQuiz: "Kiểm tra",
       tabAdd: "Từ mới",
-      quizTitle: "Nghe Hán-Việt, chọn cụm chữ",
-      quizIntro: "Nghe đọc Hán-Việt và chọn đúng cụm hai chữ trong bốn lựa chọn gần giống.",
-      quizModeHv2Word: "Nghe H-V → chọn chữ",
+      quizTitle: "Ghi chú Hán-Việt cho từ",
+      quizIntro: "Nhìn chữ Hán và tự gõ Hán-Việt từng chữ, cách nhau bằng dấu cách.",
+      quizModeHv2Word: "Ghi Hán-Việt",
       quizModeWord2On: "Xem chữ → chọn đọc",
-      quizTitleHv2Word: "Nghe Hán-Việt, chọn cụm chữ",
+      quizTitleHv2Word: "Ghi chú Hán-Việt cho từ",
       quizTitleWord2On: "Xem cụm chữ, chọn cách đọc Nhật",
-      quizIntroHv2Word: "Nghe đọc Hán-Việt và chọn đúng cụm hai chữ trong bốn lựa chọn gần giống.",
+      quizIntroHv2Word: "Nhìn chữ Hán và tự gõ Hán-Việt từng chữ, cách nhau bằng dấu cách. VD: 愛情 → ái tình",
       quizIntroWord2On: "Xem cụm hai chữ ở đề bài, chọn đúng cách đọc tiếng Nhật trong bốn lựa chọn.",
       btnQuizNext: "Câu sau",
+      btnQuizCheck: "Kiểm tra",
+      labQuizHvInput: "Hán-Việt (cách nhau bằng dấu cách)",
+      quizHvInputPh: "VD: ái tình",
       quizCorrect: "Đúng.",
       quizWrong: "Chưa đúng — câu này sẽ xuất hiện lại sau.",
+      quizWrongReveal: "Chưa đúng. Đáp án: {answer}",
       quizNotEnough: "Không đủ từ hai chữ để ra câu.",
       quizNotEnoughOn: "Không đủ từ hai chữ có cách đọc Nhật để ra câu.",
       addPageTitle: "Mục từ & ghi chú",
@@ -2464,11 +2490,38 @@
   });
 
   var quizAnswerIdx = -1;
+  var quizLocked = false;
   var quizMode = localStorage.getItem("kanjiLearnQuizMode") || "hv2word";
   if (quizMode !== "hv2word" && quizMode !== "word2on") quizMode = "hv2word";
 
   function isQuizWordMode() {
     return quizMode === "word2on";
+  }
+
+  function isQuizTypeHvMode() {
+    return quizMode === "hv2word";
+  }
+
+  function expectedHvSpaced(entry) {
+    if (!entry) return "";
+    var rows = entryKanjiRows(entry);
+    if (rows && rows.length) {
+      return rows
+        .map(function (k) {
+          return normalizeHv(k.hv || "");
+        })
+        .filter(Boolean)
+        .join(" ");
+    }
+    return normalizeHv(entry.hv || "");
+  }
+
+  function normalizeTypedHv(s) {
+    return hvTokens(normalizeHv(s)).join(" ");
+  }
+
+  function typedHvMatches(user, expected) {
+    return normalizeTypedHv(user) === normalizeTypedHv(expected);
   }
 
   function refreshQuizModeSwitcher() {
@@ -2483,6 +2536,9 @@
     document.getElementById("quizIntro").textContent = t(wordMode ? "quizIntroWord2On" : "quizIntroHv2Word");
     document.getElementById("quizModeHv2Word").textContent = t("quizModeHv2Word");
     document.getElementById("quizModeWord2On").textContent = t("quizModeWord2On");
+    document.getElementById("labQuizHvInput").textContent = t("labQuizHvInput");
+    document.getElementById("quizSubmit").textContent = t("btnQuizCheck");
+    document.getElementById("quizHvInput").setAttribute("placeholder", t("quizHvInputPh"));
     var switcher = document.getElementById("quizModeSwitcher");
     if (switcher) switcher.setAttribute("aria-label", t(wordMode ? "quizTitleWord2On" : "quizTitleHv2Word"));
     refreshQuizModeSwitcher();
@@ -2658,42 +2714,107 @@
     }, delayMs);
   }
 
+  function submitTypedHvAnswer() {
+    if (!isQuizTypeHvMode() || quizLocked) return;
+    if (quizAnswerIdx < 0) return;
+    var input = document.getElementById("quizHvInput");
+    var submitBtn = document.getElementById("quizSubmit");
+    var fb = document.getElementById("quizFeedback");
+    var correct = entries[quizAnswerIdx];
+    var expected = expectedHvSpaced(correct);
+    var user = input ? input.value : "";
+    if (!normalizeTypedHv(user)) {
+      fb.className = "quiz-feedback bad";
+      fb.textContent = t("labQuizHvInput");
+      if (input) input.focus();
+      return;
+    }
+    quizLocked = true;
+    if (input) {
+      input.disabled = true;
+      input.classList.remove("ok", "bad");
+    }
+    if (submitBtn) submitBtn.disabled = true;
+    var ok = typedHvMatches(user, expected);
+    if (input) input.classList.add(ok ? "ok" : "bad");
+    fb.className = "quiz-feedback " + (ok ? "ok" : "bad");
+    fb.textContent = ok
+      ? t("quizCorrect")
+      : t("quizWrongReveal", { answer: expected || normalizeHv(correct.hv || "") });
+    if (ok) {
+      quizSeenIds.add(quizAnswerIdx);
+      renderProgressBar();
+      scheduleQuizAdvance(quizAnswerIdx, 700);
+    } else {
+      scheduleQuizAdvance(quizAnswerIdx, 1400);
+    }
+  }
+
   function nextQuizQuestion(avoidId) {
     if (quizAdvanceTimer) {
       window.clearTimeout(quizAdvanceTimer);
       quizAdvanceTimer = null;
     }
+    quizLocked = false;
     var wordMode = isQuizWordMode();
+    var typeHv = isQuizTypeHvMode();
     var pool = wordMode ? twoCharOnIndices() : twoCharIndices();
     var fb = document.getElementById("quizFeedback");
     var opts = document.getElementById("quizOptions");
     var promptEl = document.getElementById("quizHvPrompt");
+    var typeWrap = document.getElementById("quizTypeWrap");
+    var input = document.getElementById("quizHvInput");
+    var submitBtn = document.getElementById("quizSubmit");
     fb.textContent = "";
     fb.className = "quiz-feedback";
     opts.innerHTML = "";
-    promptEl.classList.toggle("quiz-prompt-word", wordMode);
-    if (pool.length < 4) {
+    promptEl.classList.toggle("quiz-prompt-word", true);
+    if (typeWrap) typeWrap.hidden = !typeHv;
+    opts.hidden = typeHv;
+    if (input) {
+      input.disabled = false;
+      input.value = "";
+      input.classList.remove("ok", "bad");
+    }
+    if (submitBtn) submitBtn.disabled = false;
+
+    var minPool = typeHv ? 1 : 4;
+    if (pool.length < minPool) {
       promptEl.textContent = "\u2014";
       fb.textContent = t(wordMode ? "quizNotEnoughOn" : "quizNotEnough");
+      quizAnswerIdx = -1;
       return;
     }
+
     var ci = pickQuizQuestionIndex(pool, avoidId);
     var correct = entries[ci];
-    var picks = pickThreeQuizDistractors(ci, pool, wordMode);
+    quizAnswerIdx = ci;
+    promptEl.textContent = correct.word;
+
+    if (typeHv) {
+      if (input) {
+        window.requestAnimationFrame(function () {
+          if (currentView === "quiz" && !input.disabled) input.focus();
+        });
+      }
+      renderProgressBar();
+      return;
+    }
+
+    var picks = pickThreeQuizDistractors(ci, pool, true);
     if (!picks) {
       promptEl.textContent = "\u2014";
-      fb.textContent = t(wordMode ? "quizNotEnoughOn" : "quizNotEnough");
+      fb.textContent = t("quizNotEnoughOn");
+      quizAnswerIdx = -1;
       return;
     }
     var choiceIdxs = [ci, picks[0], picks[1], picks[2]];
     shuffleArr(choiceIdxs);
-    quizAnswerIdx = ci;
-    promptEl.textContent = wordMode ? correct.word : correct.hv;
     choiceIdxs.forEach(function (ix) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "quiz-opt" + (wordMode ? " quiz-opt-reading" : "");
-      b.textContent = wordMode ? entries[ix].on : entries[ix].word;
+      b.className = "quiz-opt quiz-opt-reading";
+      b.textContent = entries[ix].on;
       b.setAttribute("data-idx", String(ix));
       b.addEventListener("click", function () {
         if (b.disabled) return;
@@ -2809,6 +2930,16 @@
     btn.addEventListener("click", function () {
       setQuizMode(btn.getAttribute("data-quiz-mode"));
     });
+  });
+
+  document.getElementById("quizSubmit").addEventListener("click", function () {
+    submitTypedHvAnswer();
+  });
+  document.getElementById("quizHvInput").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitTypedHvAnswer();
+    }
   });
 
   applyZoom();
