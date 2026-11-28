@@ -1350,6 +1350,39 @@
     return el;
   }
 
+  function makeOverflowKanjiChip(p, mainWordItem, chipIndex) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "bubble-chip";
+    el.textContent = p.compoundWord;
+    el.title = p.pattern + " ← " + mainWordItem.word + " / " + p.anchorChar;
+    el.setAttribute("data-anchor", p.anchorChar);
+    el.setAttribute("aria-label", p.compoundWord);
+    if (chipIndex != null) {
+      el.style.setProperty("--chip-i", String(chipIndex));
+    }
+    el.addEventListener("click", function () {
+      goToEntry(p.compoundId);
+    });
+    return el;
+  }
+
+  function appendOverflowRail(container, partners, side, mainWordItem) {
+    const overflow = partners.slice(2);
+    if (!overflow.length) return;
+    const rail = document.createElement("div");
+    rail.className = "overflow-rail overflow-rail-" + side;
+    rail.setAttribute("role", "group");
+    rail.setAttribute(
+      "aria-label",
+      side === "left" ? "更多左侧同字词" : "更多右侧同字词"
+    );
+    overflow.forEach(function (p, i) {
+      rail.appendChild(makeOverflowKanjiChip(p, mainWordItem, i));
+    });
+    container.appendChild(rail);
+  }
+
   function getLearnPoolPosition() {
     return {
       current: poolOrder.length ? poolCursor + 1 : 0,
@@ -1420,6 +1453,8 @@
       if (!pair[1]) return;
       viz.appendChild(makeMiniBubble(pair[1], item, mainKanjiColorMap, pair[0]));
     });
+    appendOverflowRail(viz, leftPartners, "left", item);
+    appendOverflowRail(viz, rightPartners, "right", item);
 
     btnPrev.disabled = poolCursor <= 0;
 

@@ -730,22 +730,102 @@ button.bubble:hover {
 
 .bubble-side.left-top {
   top: 28px;
-  left: 16px;
+  left: 52px;
 }
 
 .bubble-side.left-bottom {
   bottom: 28px;
-  left: 16px;
+  left: 52px;
 }
 
 .bubble-side.right-top {
   top: 28px;
-  right: 16px;
+  right: 52px;
 }
 
 .bubble-side.right-bottom {
   bottom: 28px;
-  right: 16px;
+  right: 52px;
+}
+
+/* Overflow same-kanji chips along outer edges (single column) */
+.overflow-rail {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 42px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.overflow-rail-left {
+  left: 4px;
+}
+
+.overflow-rail-right {
+  right: 4px;
+}
+
+.bubble-chip {
+  pointer-events: auto;
+  flex: 0 0 auto;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid var(--yellow-dark);
+  border-radius: 999px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(234, 179, 8, 0.14);
+  opacity: 0;
+  transform: scale(0.72);
+  animation: chipPopIn 0.38s cubic-bezier(0.34, 1.45, 0.64, 1) forwards;
+  animation-delay: calc(0.04s * var(--chip-i, 0));
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.bubble-chip:hover,
+.bubble-chip:focus-visible {
+  transform: scale(1.12);
+  box-shadow: 0 6px 14px rgba(234, 179, 8, 0.22);
+  outline: none;
+  background: #fff7d6;
+  z-index: 5;
+}
+
+body.dark-mode .bubble-chip:hover,
+body.dark-mode .bubble-chip:focus-visible {
+  background: #374151;
+}
+
+@keyframes chipPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 .main-char {
@@ -1428,6 +1508,28 @@ details.lib-all summary {
     width: min(180px, 28%);
   }
 
+  .bubble-side.left-top,
+  .bubble-side.left-bottom {
+    left: 46px;
+  }
+
+  .bubble-side.right-top,
+  .bubble-side.right-bottom {
+    right: 46px;
+  }
+
+  .overflow-rail {
+    width: 36px;
+    gap: 4px;
+  }
+
+  .bubble-chip {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    font-size: 0.7rem;
+  }
+
   .main-char {
     font-size: 1.85rem;
   }
@@ -1499,7 +1601,7 @@ details.lib-all summary {
 
   .bubble-side,
   .mini.bubble-side {
-    width: min(128px, 38%);
+    width: min(118px, 34%);
     min-height: 78px;
     max-height: 96px;
     padding: 8px 6px;
@@ -1507,22 +1609,45 @@ details.lib-all summary {
 
   .bubble-side.left-top {
     top: 4px;
-    left: 0;
+    left: 34px;
   }
 
   .bubble-side.left-bottom {
     bottom: 56px;
-    left: 0;
+    left: 34px;
   }
 
   .bubble-side.right-top {
     top: 4px;
-    right: 0;
+    right: 34px;
   }
 
   .bubble-side.right-bottom {
     bottom: 56px;
-    right: 0;
+    right: 34px;
+  }
+
+  .overflow-rail {
+    top: 4px;
+    bottom: 52px;
+    width: 30px;
+    gap: 3px;
+  }
+
+  .overflow-rail-left {
+    left: 1px;
+  }
+
+  .overflow-rail-right {
+    right: 1px;
+  }
+
+  .bubble-chip {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    font-size: 0.62rem;
+    border-width: 1.5px;
   }
 
   .main-char {
