@@ -29,6 +29,11 @@
   </header>
 
   <main class="page-wrap">
+    <div id="homeModeSwitcher" class="home-mode-switcher" role="group" aria-label="显示模式">
+      <button type="button" data-home-mode="word" id="homeModeWord" class="active">词汇</button>
+      <button type="button" data-home-mode="kanji" id="homeModeKanji">汉字</button>
+    </div>
+
     <div id="filterSwitcher" class="filter-switcher" aria-label="词库筛选">
       <button type="button" data-filter="all" id="filterAll" class="active">全部</button>
       <button type="button" data-filter="syn" id="filterSyn">同義語</button>
@@ -165,6 +170,7 @@
   </main>
 
   <script src="vocab-data.js"></script>
+  <script src="kanji-data.js"></script>
   <script>
 (function () {
   const DATA = window.VOCAB_DATA;
@@ -172,6 +178,7 @@
     document.body.innerHTML = "<p>缺少 vocab-data.js，请与本页面放在同一目录。</p>";
     return;
   }
+  const KANJI_DATA = window.KANJI_DATA || { units: [] };
 
   const PH = "\u25ef";
 
@@ -236,8 +243,15 @@
       filterAll: "全部",
       filterSyn: "同義語",
       filterAnt: "異義語",
+      homeModeWord: "词汇",
+      homeModeKanji: "汉字",
+      homeModeAria: "显示模式",
+      learnPoolCountKanji: "{n}/{total}字",
+      learnPoolCountKanjiUnknown: "—/{total}字",
+      searchLearnFilterEmptyKanji: "没有符合 {q} 的汉字",
       roundCompleteTitle: "恭喜学完本轮！",
       roundCompleteSub: "本轮 {n} 词已完成，即将开始下一轮…",
+      roundCompleteSubKanji: "本轮 {n} 字已完成，即将开始下一轮…",
       ruleFooterLong: "～ẾU / ～ÊU / ～ẠO / ～AO / ～NG / ～NH → 長音",
       ruleFooterOther: "～C → 〜く · ～N / ～M → 〜ん · ～T → 〜つ",
       themeDark: "切换到夜间模式",
@@ -304,8 +318,15 @@
       filterAll: "すべて",
       filterSyn: "同義語",
       filterAnt: "反義語",
+      homeModeWord: "語彙",
+      homeModeKanji: "漢字",
+      homeModeAria: "表示モード",
+      learnPoolCountKanji: "{n}/{total}字",
+      learnPoolCountKanjiUnknown: "—/{total}字",
+      searchLearnFilterEmptyKanji: "{q} に合う漢字がありません",
       roundCompleteTitle: "このラウンド完了！",
       roundCompleteSub: "今回 {n} 語 — 次のラウンドへ",
+      roundCompleteSubKanji: "今回 {n} 字 — 次のラウンドへ",
       ruleFooterLong: "～ẾU / ～ÊU / ～ẠO / ～AO / ～NG / ～NH → 長音",
       ruleFooterOther: "～C → 〜く · ～N / ～M → 〜ん · ～T → 〜つ",
       themeDark: "ダークモード",
@@ -372,8 +393,15 @@
       filterAll: "Tất cả",
       filterSyn: "Đồng nghĩa",
       filterAnt: "Trái nghĩa",
+      homeModeWord: "Từ vựng",
+      homeModeKanji: "Chữ Hán",
+      homeModeAria: "Chế độ hiển thị",
+      learnPoolCountKanji: "{n}/{total} chữ",
+      learnPoolCountKanjiUnknown: "—/{total} chữ",
+      searchLearnFilterEmptyKanji: "Không có chữ Hán phù hợp {q}",
       roundCompleteTitle: "Hoàn thành vòng học!",
       roundCompleteSub: "Đã học {n} từ — chuẩn bị vòng mới…",
+      roundCompleteSubKanji: "Đã học {n} chữ — chuẩn bị vòng mới…",
       ruleFooterLong: "～ẾU / ～ÊU / ～ẠO / ～AO / ～NG / ～NH → 長音",
       ruleFooterOther: "～C → 〜く · ～N / ～M → 〜ん · ～T → 〜つ",
       themeDark: "Chế độ tối",
@@ -641,6 +669,19 @@
       e.id = i;
     });
     charIndex = buildCharIndexFromEntries(entries);
+    kanjiUnits = (KANJI_DATA.units || []).map(function (u, i) {
+      return {
+        id: i,
+        char: u.char,
+        hv: u.hv || "",
+        on: u.on || "",
+        kun: u.kun || "",
+        meaningVi: u.meaningVi || "",
+        wordIds: (u.wordIds || []).filter(function (id) {
+          return id >= 0 && id < entries.length;
+        }),
+      };
+    });
   }
 
   rebuildMergedState();
@@ -779,6 +820,10 @@
   let roundPos = 0;
   var ROUND_SIZE = 20;
   var roundCelebrating = false;
+  var homeMode = localStorage.getItem("kanjiLearnHomeMode") || "word";
+  if (homeMode !== "word" && homeMode !== "kanji") homeMode = "word";
+  // Populated by rebuildKanjiUnits(); do not re-assign [] after rebuildMergedState().
+  var kanjiUnits = kanjiUnits || [];
   var roundCelebrateTimer = null;
   /** 测试页本轮答对题数（用于进度条） */
   let quizSeenIds = new Set();
@@ -896,6 +941,11 @@
   }
 
   function updateClassifyButtons() {
+    if (homeMode === "kanji") {
+      btnToggleSyn.classList.remove("is-on");
+      btnToggleAnt.classList.remove("is-on");
+      return;
+    }
     var it = entries[curId];
     if (!it) return;
     var synOn = loadSynWords().indexOf(it.word) >= 0;
@@ -1063,7 +1113,11 @@
       cancelSpeech();
       viz.innerHTML =
         "<p class=\"sub learn-filter-empty\">" +
-        escapeHtml(t("searchLearnFilterEmpty", { q: rawQuery })) +
+        escapeHtml(
+          t(homeMode === "kanji" ? "searchLearnFilterEmptyKanji" : "searchLearnFilterEmpty", {
+            q: rawQuery,
+          })
+        ) +
         "</p>";
       renderProgressBar();
       renderLearnPoolCounter();
@@ -1176,9 +1230,15 @@
       return;
     }
     var hits = [];
-    for (var i = 0; i < entries.length; i++) {
-      var match = findSearchMatch(entries[i], parsed);
-      if (match) hits.push({ id: i, match: match });
+    if (homeMode === "kanji") {
+      for (var ki = 0; ki < kanjiUnits.length; ki++) {
+        if (kanjiUnitMatchesSearch(kanjiUnits[ki], parsed)) hits.push({ id: ki, kind: "kanji" });
+      }
+    } else {
+      for (var i = 0; i < entries.length; i++) {
+        var match = findSearchMatch(entries[i], parsed);
+        if (match) hits.push({ id: i, match: match, kind: "word" });
+      }
     }
     var total = hits.length;
     var shown = total > SEARCH_MAX_SHOW ? hits.slice(0, SEARCH_MAX_SHOW) : hits;
@@ -1188,22 +1248,36 @@
       return;
     }
     shown.forEach(function (hit) {
-      var i = hit.id;
-      var e = entries[i];
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "search-item";
-      btn.innerHTML =
-        "<strong>" +
-        escapeHtml(e.word) +
-        "</strong><small>" +
-        escapeHtml(formatSearchHitSubtitle(e, hit.match.matchedKanji)) +
-        "</small>";
-      btn.addEventListener("click", function () {
-        closeSearchDropdown();
-        if (!learnSearchParsed) searchInput.value = "";
-        goToEntry(i);
-      });
+      if (hit.kind === "kanji") {
+        var u = kanjiUnits[hit.id];
+        btn.innerHTML =
+          "<strong>" +
+          escapeHtml(u.char) +
+          "</strong><small>" +
+          escapeHtml((u.hv || "") + (u.on ? " · " + u.on : "")) +
+          "</small>";
+        btn.addEventListener("click", function () {
+          closeSearchDropdown();
+          if (!learnSearchParsed) searchInput.value = "";
+          goToKanji(hit.id);
+        });
+      } else {
+        var e = entries[hit.id];
+        btn.innerHTML =
+          "<strong>" +
+          escapeHtml(e.word) +
+          "</strong><small>" +
+          escapeHtml(formatSearchHitSubtitle(e, hit.match.matchedKanji)) +
+          "</small>";
+        btn.addEventListener("click", function () {
+          closeSearchDropdown();
+          if (!learnSearchParsed) searchInput.value = "";
+          goToEntry(hit.id);
+        });
+      }
       searchDropdown.appendChild(btn);
     });
     if (total > shown.length) {
@@ -1570,14 +1644,153 @@
       learnPoolCounter.hidden = true;
       return;
     }
+    var countKey = homeMode === "kanji" ? "learnPoolCountKanji" : "learnPoolCount";
+    var unknownKey =
+      homeMode === "kanji" ? "learnPoolCountKanjiUnknown" : "learnPoolCountUnknown";
     learnPoolCounter.textContent =
       pos.current > 0
-        ? t("learnPoolCount", { n: pos.current, total: pos.total })
-        : t("learnPoolCountUnknown", { total: pos.total });
+        ? t(countKey, { n: pos.current, total: pos.total })
+        : t(unknownKey, { total: pos.total });
     learnPoolCounter.hidden = false;
   }
 
-  function renderViz() {
+  function listWordsForKanjiUnit(unit) {
+    var filterSet = getVocabFilterWordSet();
+    var list = [];
+    (unit.wordIds || []).forEach(function (id) {
+      var e = entries[id];
+      if (!e) return;
+      if (filterSet && !filterSet.has(e.word)) return;
+      if (kanjiChars(e.word).length !== 2) return;
+      list.push(e);
+    });
+    list.sort(function (a, b) {
+      var w = a.word.localeCompare(b.word, "ja");
+      if (w !== 0) return w;
+      return a.id - b.id;
+    });
+    return list;
+  }
+
+  function wordToPartner(entry, anchorChar) {
+    return {
+      anchorChar: anchorChar,
+      partnerChar: "",
+      partnerHv: "",
+      compoundWord: entry.word,
+      compoundHv: entry.hv,
+      compoundId: entry.id,
+      pattern: entry.word,
+    };
+  }
+
+  function renderKanjiMainHtml(unit) {
+    var ruleKey = hvEndingRuleKey(unit.hv);
+    var ruleHtml = ruleKey
+      ? "<div class=\"main-rules\"><div class=\"main-rule-line side-rule\">" +
+        escapeHtml(HV_ENDING_RULES[ruleKey]) +
+        "</div></div>"
+      : "";
+    var meaning = unit.meaningVi
+      ? "<p class=\"kanji-meaning-vi\">" + escapeHtml(unit.meaningVi) + "</p>"
+      : "";
+    return (
+      "<div class=\"main-chars kanji-mode-chars\">" +
+      "<div class=\"main-char-col side-rule\">" +
+      "<div class=\"main-char-hv\">" +
+      escapeHtml(unit.hv || "") +
+      "</div>" +
+      "<div class=\"main-char kanji-mode-char\">" +
+      escapeHtml(unit.char) +
+      "</div>" +
+      (unit.on
+        ? "<div class=\"main-char-on\">" + escapeHtml(unit.on) + "</div>"
+        : "") +
+      "</div></div>" +
+      ruleHtml +
+      meaning
+    );
+  }
+
+  function renderKanjiViz() {
+    var unit = kanjiUnits[curId];
+    if (!unit) {
+      viz.innerHTML = "<p class=\"sub learn-filter-empty\">—</p>";
+      return;
+    }
+    cancelSpeech();
+    viz.innerHTML = "";
+
+    var main = document.createElement("div");
+    main.className = "bubble bubble-main main-bubble kanji-main";
+    main.innerHTML = renderKanjiMainHtml(unit);
+    viz.appendChild(main);
+
+    var words = listWordsForKanjiUnit(unit);
+    var partners = words.map(function (e) {
+      return wordToPartner(e, unit.char);
+    });
+    var colorMap = {};
+    colorMap[unit.char] = "side-rule";
+    var stubItem = { word: unit.char, id: -1 };
+
+    var leftPartners = partners.filter(function (_, i) {
+      return i % 2 === 0;
+    });
+    var rightPartners = partners.filter(function (_, i) {
+      return i % 2 === 1;
+    });
+
+    var corners = [
+      ["left-top", leftPartners[0]],
+      ["left-bottom", leftPartners[1]],
+      ["right-top", rightPartners[0]],
+      ["right-bottom", rightPartners[1]],
+    ];
+    var sideBubbleEls = { left: [], right: [] };
+    corners.forEach(function (pair) {
+      if (!pair[1]) return;
+      var bubble = makeMiniBubble(pair[1], stubItem, colorMap, pair[0]);
+      viz.appendChild(bubble);
+      if (pair[0].indexOf("left") === 0) sideBubbleEls.left.push(bubble);
+      else sideBubbleEls.right.push(bubble);
+    });
+
+    // Overflow = partners after the first two on each side
+    window.requestAnimationFrame(function () {
+      if (!viz.contains(main)) return;
+      placeOverflowChips(
+        viz,
+        leftPartners,
+        "left",
+        stubItem,
+        [main].concat(sideBubbleEls.left),
+        sideBubbleEls.left
+      );
+      placeOverflowChips(
+        viz,
+        rightPartners,
+        "right",
+        stubItem,
+        [main].concat(sideBubbleEls.right),
+        sideBubbleEls.right
+      );
+    });
+
+    btnPrev.disabled = poolCursor <= 0;
+
+    if (chkAutoVn.checked && unit.hv) {
+      window.requestAnimationFrame(function () {
+        speakVietnamese(unit.hv);
+      });
+    }
+
+    updateClassifyButtons();
+    renderProgressBar();
+    renderLearnPoolCounter();
+  }
+
+  function renderWordViz() {
     const item = entries[curId];
     cancelSpeech();
     viz.innerHTML = "";
@@ -1642,7 +1855,49 @@
     renderLearnPoolCounter();
   }
 
+  function renderViz() {
+    if (homeMode === "kanji") renderKanjiViz();
+    else renderWordViz();
+  }
+
+  function kanjiUnitMatchesSearch(unit, parsed) {
+    if (!parsed || !parsed.raw) return true;
+    var q = parsed.raw;
+    if (unit.char.indexOf(q) >= 0) return true;
+    if (unit.hv && unit.hv.toLowerCase().indexOf(q.toLowerCase()) >= 0) return true;
+    if (unit.on && unit.on.indexOf(q) >= 0) return true;
+    if (unit.kun && unit.kun.indexOf(q) >= 0) return true;
+    if (unit.meaningVi && unit.meaningVi.toLowerCase().indexOf(q.toLowerCase()) >= 0)
+      return true;
+    if (parsed.kind === "prefix" || parsed.kind === "suffix") {
+      var soft = q.replace(/^〜|^～|〜$|～$/g, "");
+      if (unit.on && unit.on.indexOf(soft) >= 0) return true;
+      if (unit.hv && unit.hv.toLowerCase().indexOf(soft.toLowerCase()) >= 0) return true;
+    }
+    return false;
+  }
+
   function getEligibleIndices() {
+    if (homeMode === "kanji") {
+      var filterSetK = getVocabFilterWordSet();
+      var klist = [];
+      for (var ki = 0; ki < kanjiUnits.length; ki++) {
+        var unit = kanjiUnits[ki];
+        var words = listWordsForKanjiUnit(unit);
+        if (filterSetK && words.length === 0) {
+          // keep kanji that still appear in unfiltered set but no 2-char after filter
+          var any = (unit.wordIds || []).some(function (id) {
+            var e = entries[id];
+            return e && filterSetK.has(e.word);
+          });
+          if (!any) continue;
+        }
+        if (learnSearchParsed && !kanjiUnitMatchesSearch(unit, learnSearchParsed)) continue;
+        // Prefer units that have at least one related word, but allow lonely kanji
+        klist.push(ki);
+      }
+      return klist;
+    }
     var filterSet = getVocabFilterWordSet();
     var list = [];
     for (var i = 0; i < entries.length; i++) {
@@ -1651,6 +1906,25 @@
       list.push(i);
     }
     return list;
+  }
+
+  function refreshHomeModeUi() {
+    document.querySelectorAll("#homeModeSwitcher [data-home-mode]").forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-home-mode") === homeMode);
+    });
+    var classify = document.querySelector(".classify-btns");
+    if (classify) classify.hidden = homeMode === "kanji";
+    var modeWrap = document.getElementById("homeModeSwitcher");
+    if (modeWrap) modeWrap.setAttribute("aria-label", t("homeModeAria"));
+  }
+
+  function setHomeMode(next) {
+    if (next !== "word" && next !== "kanji") return;
+    if (homeMode === next) return;
+    homeMode = next;
+    localStorage.setItem("kanjiLearnHomeMode", homeMode);
+    refreshHomeModeUi();
+    startNewRound(false);
   }
 
   function startNewRound(keepCurrent) {
@@ -1664,7 +1938,11 @@
         var fq = searchInput.value.trim();
         viz.innerHTML =
           "<p class=\"sub learn-filter-empty\">" +
-          escapeHtml(t("searchLearnFilterEmpty", { q: fq })) +
+          escapeHtml(
+            t(homeMode === "kanji" ? "searchLearnFilterEmptyKanji" : "searchLearnFilterEmpty", {
+              q: fq,
+            })
+          ) +
           "</p>";
         renderLearnPoolCounter();
       } else {
@@ -1726,7 +2004,10 @@
     hideRoundCelebrate();
     roundCelebrating = true;
     document.getElementById("roundCompleteTitle").textContent = t("roundCompleteTitle");
-    document.getElementById("roundCompleteSub").textContent = t("roundCompleteSub", { n: count });
+    document.getElementById("roundCompleteSub").textContent = t(
+      homeMode === "kanji" ? "roundCompleteSubKanji" : "roundCompleteSub",
+      { n: count }
+    );
     spawnRoundConfetti(document.getElementById("roundConfetti"));
     el.classList.remove("hidden");
     el.setAttribute("aria-hidden", "false");
@@ -1779,14 +2060,47 @@
       refreshTabsActive();
       cancelSpeech();
     }
-    curId = id;
-    if (poolOrder.length) {
-      var ix = poolOrder.indexOf(id);
-      if (ix >= 0) {
-        poolCursor = ix;
-        syncRoundFromPool();
-      }
+    if (homeMode === "kanji") {
+      homeMode = "word";
+      localStorage.setItem("kanjiLearnHomeMode", homeMode);
+      refreshHomeModeUi();
     }
+    curId = id;
+    poolOrder = getEligibleIndices();
+    var ix = poolOrder.indexOf(id);
+    if (ix < 0) {
+      poolOrder = [id].concat(poolOrder);
+      ix = 0;
+    }
+    poolCursor = ix;
+    syncRoundFromPool();
+    curId = id;
+    renderViz();
+  }
+
+  function goToKanji(id) {
+    if (id < 0 || id >= kanjiUnits.length) return;
+    if (currentView !== "home") {
+      currentView = "home";
+      localStorage.setItem("kanjiLearnView", "home");
+      refreshTabsActive();
+      cancelSpeech();
+    }
+    if (homeMode !== "kanji") {
+      homeMode = "kanji";
+      localStorage.setItem("kanjiLearnHomeMode", homeMode);
+      refreshHomeModeUi();
+    }
+    curId = id;
+    poolOrder = getEligibleIndices();
+    var ix = poolOrder.indexOf(id);
+    if (ix < 0) {
+      poolOrder = [id].concat(poolOrder);
+      ix = 0;
+    }
+    poolCursor = ix;
+    syncRoundFromPool();
+    curId = id;
     renderViz();
   }
 
@@ -1850,6 +2164,12 @@
     });
   });
 
+  document.querySelectorAll("#homeModeSwitcher [data-home-mode]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setHomeMode(btn.getAttribute("data-home-mode"));
+    });
+  });
+
   document.getElementById("themeBtn").addEventListener("click", function () {
     darkMode = !darkMode;
     localStorage.setItem("kanjiLearnDark", darkMode ? "1" : "0");
@@ -1857,11 +2177,21 @@
   });
 
   document.getElementById("btnSpeakVn").addEventListener("click", function () {
+    if (homeMode === "kanji") {
+      var ku = kanjiUnits[curId];
+      if (ku && ku.hv) speakVietnamese(ku.hv);
+      return;
+    }
     var it = entries[curId];
     if (it && it.hv) speakVietnamese(it.hv);
   });
 
   document.getElementById("btnSpeakJa").addEventListener("click", function () {
+    if (homeMode === "kanji") {
+      var ku2 = kanjiUnits[curId];
+      if (ku2 && ku2.on) speakJapanese(String(ku2.on).split("・")[0]);
+      return;
+    }
     var it = entries[curId];
     if (it && it.on) speakJapanese(it.on);
   });
@@ -2302,9 +2632,12 @@
     document.getElementById("filterAll").textContent = t("filterAll");
     document.getElementById("filterSyn").textContent = t("filterSyn");
     document.getElementById("filterAnt").textContent = t("filterAnt");
+    document.getElementById("homeModeWord").textContent = t("homeModeWord");
+    document.getElementById("homeModeKanji").textContent = t("homeModeKanji");
     document.getElementById("ruleFooterLong").textContent = t("ruleFooterLong");
     document.getElementById("ruleFooterOther").textContent = t("ruleFooterOther");
     refreshFilterSwitcher();
+    refreshHomeModeUi();
     applyTheme();
     document.getElementById("btnPrev").textContent = t("btnPrev");
     document.getElementById("btnNext").textContent = t("btnNext");
