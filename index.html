@@ -15,9 +15,9 @@
     <h1 class="brand-title" id="appTitle">介護福祉士漢字学習</h1>
     <div class="top-actions">
       <div class="zoom-bar" role="group" aria-label="Zoom">
-        <button type="button" id="zoomOut" title=""></button>
+        <button type="button" id="zoomOut" title="" aria-label="">−</button>
         <span id="zoomLabel"></span>
-        <button type="button" id="zoomIn" title=""></button>
+        <button type="button" id="zoomIn" title="" aria-label="">+</button>
       </div>
       <div class="lang-bar" role="group" aria-label="Language">
         <button type="button" data-set-lang="zh" class="active">中文</button>
@@ -1554,8 +1554,11 @@
   }
 
   function overflowChipMetrics() {
+    if (window.matchMedia("(max-width: 420px)").matches) {
+      return { size: 34, gap: 5 };
+    }
     if (window.matchMedia("(max-width: 760px)").matches) {
-      return { size: 28, gap: 4 };
+      return { size: 36, gap: 5 };
     }
     if (window.matchMedia("(max-width: 1100px)").matches) {
       return { size: 34, gap: 5 };
@@ -2821,7 +2824,9 @@
     document.getElementById("lblSpeakJa").textContent = t("btnSpeakJa");
     document.getElementById("lblAutoVn").textContent = t("lblAutoVn");
     document.getElementById("zoomOut").setAttribute("title", t("zoomOut"));
+    document.getElementById("zoomOut").setAttribute("aria-label", t("zoomOut"));
     document.getElementById("zoomIn").setAttribute("title", t("zoomIn"));
+    document.getElementById("zoomIn").setAttribute("aria-label", t("zoomIn"));
     searchInput.setAttribute("placeholder", t("searchPlaceholder"));
     refreshSearchFilterUi();
     document.getElementById("addWord").setAttribute("placeholder", t("addWordPh"));

@@ -25,15 +25,26 @@
   box-sizing: border-box;
 }
 
+html {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   color: var(--ink);
   font-family: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Hiragino Sans", sans-serif;
   background: linear-gradient(180deg, #fff, #fffbeb 80%);
   line-height: 1.55;
   font-size: 15px;
+  max-width: 100%;
+  overflow-x: hidden;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 body.dark-mode {
@@ -1777,16 +1788,62 @@ details.lib-all summary {
 
   .notebook {
     padding-bottom: 8px;
+    min-height: 0;
   }
 }
 
 @media (max-width: 760px) {
+  .topbar {
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 6px auto 0;
+    padding: 8px 12px;
+  }
+
   .topbar-spacer {
     display: none;
   }
 
+  .brand-title {
+    flex: 1 1 100%;
+    order: -1;
+    width: 100%;
+    max-width: 100%;
+    font-size: clamp(1.05rem, 5.2vw, 1.35rem);
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+    white-space: normal;
+    writing-mode: horizontal-tb;
+    text-orientation: mixed;
+  }
+
   .top-actions {
-    width: auto;
+    width: 100%;
+    max-width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .lang-bar button {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+  }
+
+  .zoom-bar button {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 0.9rem;
+  }
+
+  .icon-btn {
+    min-width: 40px;
+    min-height: 40px;
+    font-size: 1.35rem;
   }
 
   .rings {
@@ -1794,73 +1851,216 @@ details.lib-all summary {
   }
 
   .paper {
-    padding: 14px 12px 16px;
-    min-height: 520px;
+    padding: 12px 10px 14px;
+    min-height: 0;
+    border-radius: 20px 12px 16px 12px / 12px 20px 10px 18px;
   }
 
   .page-wrap {
-    padding: 6px 8px 20px;
+    padding: 4px 8px 18px;
+  }
+
+  .notebook {
+    padding: 8px 10px 10px;
+    border-radius: 22px 12px 18px 12px / 12px 22px 10px 20px;
+  }
+
+  .home-mode-switcher,
+  .filter-switcher {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .home-mode-switcher button,
+  .filter-switcher button {
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 16px;
+    font-size: 0.92rem;
+  }
+
+  .home-toolbar {
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+  }
+
+  .search-wrap {
+    flex: 1 1 100%;
+  }
+
+  .classify-word-btn {
+    min-width: 40px;
+    min-height: 40px;
   }
 
   .learn-layout {
-    min-height: 340px;
-    height: 360px;
+    min-height: 420px;
+    height: 440px;
   }
 
   .bubble-main,
   .main-bubble {
-    width: min(240px, 72%);
-    min-height: 190px;
-    top: 46%;
+    width: min(200px, 54%);
+    min-height: 168px;
+    max-height: 210px;
+    top: 48%;
+    padding: 10px 10px;
+    gap: 6px;
+  }
+
+  .kanji-main.main-bubble,
+  .main-bubble.kanji-main {
+    width: min(210px, 58%);
+    min-height: 180px;
+    max-height: 230px;
+  }
+
+  .kanji-mode-char {
+    font-size: 2.4rem;
+  }
+
+  .kanji-meaning-vi {
+    font-size: 0.8rem;
+    padding: 6px 6px;
+    min-height: 34px;
   }
 
   .bubble-side,
   .mini.bubble-side {
-    width: min(118px, 34%);
-    min-height: 78px;
-    max-height: 96px;
-    padding: 8px 6px;
+    width: min(108px, 30%);
+    min-height: 86px;
+    max-height: 104px;
+    padding: 6px 4px;
   }
 
   .bubble-side.left-top {
-    top: 4px;
-    left: 0;
+    top: 2px;
+    left: 2px;
   }
 
   .bubble-side.left-bottom {
-    bottom: 56px;
-    left: 0;
+    bottom: 8px;
+    left: 2px;
   }
 
   .bubble-side.right-top {
-    top: 4px;
-    right: 0;
+    top: 2px;
+    right: 2px;
   }
 
   .bubble-side.right-bottom {
-    bottom: 56px;
-    right: 0;
+    bottom: 8px;
+    right: 2px;
   }
 
   .bubble-chip {
-    font-size: 0.62rem;
+    font-size: 0.72rem;
     border-width: 1.5px;
   }
 
   .main-char {
-    font-size: 1.65rem;
+    font-size: 1.45rem;
   }
 
   .mini-char {
-    font-size: 1rem;
+    font-size: 1.02rem;
   }
 
   .mini-char-hv {
-    font-size: 0.58rem;
+    font-size: 0.7rem;
   }
 
   .mini-char-on {
-    font-size: 0.52rem;
+    font-size: 0.64rem;
+  }
+
+  .main-char-hv,
+  .main-char-on {
+    font-size: 0.85rem;
+  }
+
+  .main-rule-line {
+    font-size: 0.7rem;
+  }
+
+  .dock-nav {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+
+  .dock-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .dock-cluster {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .dock-cluster.dock-center {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .dock-row button,
+  .dock-row .dock-main,
+  button.primary {
+    white-space: nowrap;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 14px;
+    font-size: 0.88rem;
+  }
+
+  .dock-row .dock-main {
+    flex: 1 1 auto;
+    min-width: 7.5em;
+  }
+
+  .dock-hint {
+    display: none;
+  }
+
+  .dock-auto {
+    font-size: 0.78rem;
+    min-height: 36px;
+  }
+
+  .quiz-hv {
+    font-size: 1.45rem;
+    padding: 16px 12px;
+    margin-bottom: 12px;
+  }
+
+  .quiz-hv.quiz-prompt-word {
+    font-size: 2rem;
+  }
+
+  .quiz-type-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .quiz-type-row input {
+    width: 100%;
+    font-size: 1.05rem;
+    padding: 12px 14px;
+    min-height: 48px;
+  }
+
+  .quiz-type-row button {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .quiz-mode-switcher button {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
   }
 
   .quiz-grid {
@@ -1868,14 +2068,68 @@ details.lib-all summary {
   }
 
   .add-inputs {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
   }
 
   .add-inputs label {
-    grid-column: span 2;
+    grid-column: auto;
   }
 
   .rule-footer {
     font-size: 12px;
+    margin-top: 12px;
+  }
+
+  .rule-footer-rules {
+    gap: 8px;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 420px) {
+  .learn-layout {
+    min-height: 460px;
+    height: 480px;
+  }
+
+  .bubble-main,
+  .main-bubble {
+    width: min(176px, 50%);
+    min-height: 156px;
+    max-height: 198px;
+    padding: 8px 8px;
+  }
+
+  .bubble-side,
+  .mini.bubble-side {
+    width: min(100px, 28%);
+    min-height: 80px;
+    max-height: 98px;
+  }
+
+  .brand-title {
+    font-size: 1.05rem;
+  }
+
+  .lang-bar button {
+    padding: 6px 9px;
+    font-size: 0.72rem;
+  }
+}
+
+/* Touch: tip on long-press-friendly focus; avoid hover-only traps */
+@media (hover: none) and (pointer: coarse) {
+  .bubble-side[data-vi-tip]:focus-visible::after,
+  .mini.bubble-side[data-vi-tip]:focus-visible::after,
+  .bubble-chip[data-vi-tip]:focus-visible::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .bubble-side.left-top[data-vi-tip]:focus-visible::after,
+  .bubble-side.left-bottom[data-vi-tip]:focus-visible::after,
+  .bubble-side.right-top[data-vi-tip]:focus-visible::after,
+  .bubble-side.right-bottom[data-vi-tip]:focus-visible::after {
+    transform: translateX(0) translateY(0);
   }
 }
