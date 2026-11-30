@@ -278,6 +278,8 @@
       ruleFooterOther: "～C → 〜く · ～N / ～M → 〜ん · ～T → 〜つ",
       themeDark: "切换到夜间模式",
       themeLight: "切换到日间模式",
+      ttsNoViVoice:
+        "当前 Windows/浏览器未找到越南语语音，汉越音可能被逐字母朗读。请在系统设置中安装「越南语」语音包，或改用 Edge 浏览器后再试。",
     },
     ja: {
       htmlLang: "ja",
@@ -361,6 +363,8 @@
       ruleFooterOther: "～C → 〜く · ～N / ～M → 〜ん · ～T → 〜つ",
       themeDark: "ダークモード",
       themeLight: "ライトモード",
+      ttsNoViVoice:
+        "このPC/ブラウザにベトナム語音声がありません。ハンベトが一字ずつ読まれることがあります。Windowsの設定でベトナム語音声を追加するか、Edgeをお試しください。",
     },
     vi: {
       htmlLang: "vi",
@@ -444,6 +448,8 @@
       ruleFooterOther: "～C → 〜く · ～N / ～M → 〜ん · ～T → 〜つ",
       themeDark: "Chế độ tối",
       themeLight: "Chế độ sáng",
+      ttsNoViVoice:
+        "Máy/trình duyệt hiện không có giọng tiếng Việt, nên Hán-Việt có thể bị đọc từng chữ cái. Hãy cài gói giọng Việt trong Windows hoặc dùng trình duyệt Edge.",
     },
   };
 
@@ -997,19 +1003,106 @@
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   }
 
-  function speakWithLang(text, lang, voicePrefix) {
-    if (!window.speechSynthesis || !text) return;
-    cancelSpeech();
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = lang;
-    var voices = speechSynthesis.getVoices();
+  var cachedVoices = [];
+  var ttsViWarnShown = false;
+
+  function refreshVoiceCache() {
+    if (!window.speechSynthesis) return [];
+    cachedVoices = speechSynthesis.getVoices() || [];
+    return cachedVoices;
+  }
+
+  if (window.speechSynthesis) {
+    refreshVoiceCache();
+    if (typeof speechSynthesis.addEventListener === "function") {
+      speechSynthesis.addEventListener("voiceschanged", refreshVoiceCache);
+    } else {
+      speechSynthesis.onvoiceschanged = refreshVoiceCache;
+    }
+  }
+
+  function scoreVoiceForLang(voice, langPrefix) {
+    if (!voice || !voice.lang) return -1;
+    var lang = String(voice.lang).toLowerCase();
+    var name = String(voice.name || "").toLowerCase();
+    var prefix = String(langPrefix || "").toLowerCase();
+    if (lang.indexOf(prefix) !== 0 && name.indexOf(prefix) < 0) return -1;
+    var score = 10;
+    if (lang.indexOf(prefix) === 0) score += 40;
+    if (lang === prefix + "-vn" || lang === "vi-vn" || lang === "ja-jp") score += 20;
+    // Prefer natural neural / online voices when present (Edge/Chrome).
+    if (/online|neural|natural|google|microsoft/.test(name)) score += 15;
+    if (/hoaimy|hoài my|linh|nam minh|google.+việt|google.+tiếng việt/.test(name))
+      score += 25;
+    if (/kyoko|nanami|google.+日本語|microsoft.+haruka|microsoft.+ichiro/.test(name))
+      score += 20;
+    if (voice.localService === false) score += 5;
+    return score;
+  }
+
+  function pickVoice(langPrefix) {
+    var voices = cachedVoices.length ? cachedVoices : refreshVoiceCache();
+    var best = null;
+    var bestScore = -1;
     for (var i = 0; i < voices.length; i++) {
-      if (voices[i].lang && voices[i].lang.indexOf(voicePrefix) === 0) {
-        u.voice = voices[i];
-        break;
+      var s = scoreVoiceForLang(voices[i], langPrefix);
+      if (s > bestScore) {
+        bestScore = s;
+        best = voices[i];
       }
     }
-    speechSynthesis.speak(u);
+    return bestScore >= 0 ? best : null;
+  }
+
+  function normalizeSpeechText(text, langPrefix) {
+    var s = String(text || "").trim();
+    if (!s) return "";
+    // Collapse separators that make some Windows voices spell syllables.
+    s = s.replace(/[・･/|]+/g, " ");
+    s = s.replace(/\s+/g, " ").trim();
+    if (langPrefix === "vi") {
+      // Keep diacritics; ensure syllables stay word-like for TTS.
+      s = s.replace(/([A-Za-zÀ-ỹ])-([A-Za-zÀ-ỹ])/g, "$1 $2");
+    }
+    return s;
+  }
+
+  function speakWithLang(text, lang, voicePrefix) {
+    if (!window.speechSynthesis) return;
+    var spoken = normalizeSpeechText(text, voicePrefix);
+    if (!spoken) return;
+    cancelSpeech();
+
+    function doSpeak() {
+      refreshVoiceCache();
+      var voice = pickVoice(voicePrefix);
+      if (voicePrefix === "vi" && !voice && !ttsViWarnShown) {
+        ttsViWarnShown = true;
+        try {
+          window.alert(t("ttsNoViVoice"));
+        } catch (e) {}
+      }
+      var u = new SpeechSynthesisUtterance(spoken);
+      u.lang = voice && voice.lang ? voice.lang : lang;
+      if (voice) u.voice = voice;
+      // Slightly slower helps Windows engines keep syllables together.
+      u.rate = voicePrefix === "vi" ? 0.92 : 0.95;
+      u.pitch = 1;
+      speechSynthesis.speak(u);
+    }
+
+    // Chrome/Edge on Windows often populate voices asynchronously.
+    if (!cachedVoices.length) {
+      refreshVoiceCache();
+      if (!cachedVoices.length) {
+        window.setTimeout(function () {
+          refreshVoiceCache();
+          doSpeak();
+        }, 180);
+        return;
+      }
+    }
+    doSpeak();
   }
 
   function speakVietnamese(hv) {
